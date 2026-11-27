@@ -41,6 +41,20 @@ export default function BookingChecker({ room, now }: BookingCheckerProps) {
     return checkAvailability(s, e, room, now);
   }, [s, e, room, now]);
 
+  const explainInput = useMemo<ExplainInput | null>(() => {
+    if (!room || s === undefined || e === undefined || !result || result.kind === "error") {
+      return null;
+    }
+    return {
+      roomLabel: room.name,
+      start: s,
+      end: e,
+      isAvailable: result.isAvailable,
+      reasonCode: result.reasonCode,
+      knownBookingLabels: room.bookings.map((b) => b.label),
+    };
+  }, [room, s, e, result]);
+
   if (!room) {
     return (
       <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
@@ -134,17 +148,8 @@ export default function BookingChecker({ room, now }: BookingCheckerProps) {
         {result && (
           <div className="mt-4">
             <ResultBanner result={result} />
-            {s !== undefined && e !== undefined && result.kind !== "error" && (
-              <ExplainPanel
-                input={{
-                  roomLabel: room.name,
-                  start: s,
-                  end: e,
-                  isAvailable: result.isAvailable,
-                  reasonCode: result.reasonCode,
-                  knownBookingLabels: room.bookings.map((b) => b.label),
-                } satisfies ExplainInput}
-              />
+            {explainInput && (
+              <ExplainPanel input={explainInput} />
             )}
           </div>
         )}

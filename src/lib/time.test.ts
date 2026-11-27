@@ -7,6 +7,19 @@ describe("minutesToLabel", () => {
     expect(minutesToLabel(605)).toBe("10:05");
     expect(minutesToLabel(1440)).toBe("24:00");
   });
+
+  it("throws a RangeError for negative values", () => {
+    expect(() => minutesToLabel(-30)).toThrow(RangeError);
+  });
+
+  it("throws a RangeError for values above 1440", () => {
+    expect(() => minutesToLabel(1500)).toThrow(RangeError);
+  });
+
+  it("throws a RangeError for non-finite values", () => {
+    expect(() => minutesToLabel(NaN)).toThrow(RangeError);
+    expect(() => minutesToLabel(Infinity)).toThrow(RangeError);
+  });
 });
 
 describe("durationLabel", () => {

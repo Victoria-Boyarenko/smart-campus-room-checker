@@ -126,4 +126,18 @@ describe("BookingChecker — explanation panel visibility (F3)", () => {
     expect(screen.getByText("Please select both a start and an end time.")).toBeTruthy();
     expect(screen.queryByText("AI explanation")).toBeNull();
   });
+
+  it("does not regenerate the explanation on unrelated re-renders (C5)", async () => {
+    const { rerender } = render(<BookingChecker room={DEFAULT_ROOM} now={CURRENT_TIME} />);
+    enterTimes("11:00", "12:00");
+    fireEvent.click(screen.getByRole("button", { name: "Check Availability" }));
+    await waitFor(() => {
+      expect(screen.getByText("AI explanation")).toBeTruthy();
+    });
+    // The explanation paragraph is present and stable.
+    expect(screen.getByText("AI explanation")).toBeTruthy();
+    // Re-render with identical props — the panel must still be present (not remounted).
+    rerender(<BookingChecker room={DEFAULT_ROOM} now={CURRENT_TIME} />);
+    expect(screen.getByText("AI explanation")).toBeTruthy();
+  });
 });

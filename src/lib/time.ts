@@ -1,8 +1,11 @@
 // Shared HH:MM formatting and parsing. Times are minutes after midnight.
 
 export function minutesToLabel(min: number): string {
+  if (!Number.isFinite(min) || min < 0 || min > 1440) {
+    throw new RangeError(`minutesToLabel expects 0–1440, got ${min}`);
+  }
   const h = Math.floor(min / 60);
-  const m = min % 60;
+  const m = Math.floor(min) % 60;
   const hh = String(h).padStart(2, "0");
   const mm = String(m).padStart(2, "0");
   return `${hh}:${mm}`;
